@@ -1,0 +1,203 @@
+---
+import '../styles/global.css';
+import { mainNav } from '../data/nav';
+import { SITE, BRAND, withBase } from '../data/site.mjs';
+
+export interface Props {
+  title: string;
+  description: string;
+  /** App-relative path of this page, e.g. "/offline.html". Canonical = SITE + path. */
+  path: string;
+  /** English page title, used when the visitor switches to EN. */
+  titleEn?: string;
+  robots?: string;
+}
+
+const { title, description, path, titleEn = title, robots = 'index, follow' } = Astro.props;
+
+// SITE already includes BASE (https://lab.fen.my.id/card-studio); path is app-relative.
+const canonical = SITE + path;
+const isProd = import.meta.env.PROD;
+const BASE = withBase('');
+---
+<!DOCTYPE html>
+<html lang="id" class="dark" data-title-id={title} data-title-en={titleEn}>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="theme-color" content="#0b0d10" />
+<meta name="color-scheme" content="dark light" />
+<!-- Apply the saved theme (or the system one) before paint, same as fen.my.id -->
+<script is:inline>
+  (function(){var t='dark';try{t=localStorage.getItem('fen-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}catch(e){t='dark';}var r=document.documentElement;r.classList.remove('dark','light');r.classList.add(t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#9aa3b0':'#0b0d10');})();
+</script>
+<link rel="icon" type="image/jpeg" href={withBase('/avatar.jpg')} />
+<link rel="apple-touch-icon" href={withBase('/avatar.jpg')} />
+<link rel="manifest" href={withBase('/manifest.webmanifest')} />
+<meta name="description" content={description} />
+<meta name="author" content={BRAND.company} />
+<meta name="robots" content={robots} />
+<meta name="application-name" content={BRAND.product} />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content={BRAND.product} />
+<link rel="canonical" href={canonical} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={BRAND.product} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content="id_ID" />
+<meta property="og:image" content={SITE + '/avatar.jpg'} />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<slot name="head" />
+<link rel="preload" href={withBase('/fonts/plus-jakarta-sans-latin-600-normal.woff2')} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={withBase('/fonts/inter-latin-var.woff2')} as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+<div class="shell-backdrop" aria-hidden="true"></div>
+<div class="shell-stage"><div class="glass-page">
+<a href="#main-content" class="skip-link" data-id="Lewati ke konten" data-en="Skip to content">Lewati ke konten</a>
+<nav aria-label="Navigasi utama" data-aria-id="Navigasi utama" data-aria-en="Main navigation">
+  <div class="wrap nav-in">
+    <a href={BRAND.home + '/'} class="brand"><span class="wordmark">Labs</span></a>
+    <div class="nav-links" id="nav-links">
+      {mainNav.map((l) => <a href={withBase(l.href)} data-id={l.id} data-en={l.en}>{l.id}</a>)}
+    </div>
+    <div class="controls">
+      <div class="ctrl" role="group" aria-label="Language">
+        <button id="id-btn" class="active" aria-pressed="true" onclick="setLang('id')">ID</button>
+        <button id="en-btn" aria-pressed="false" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div id="main-content" tabindex="-1">
+  <slot />
+</div>
+
+<footer class="oss-foot">
+  <p class="oss-title" data-id="Open source" data-en="Open source">Open source</p>
+  <p><span data-id="Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely." data-en="Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely.">Open source under the MIT License. Full source code available to inspect, self-host, and build upon freely.</span> <a href="https://github.com/fentonmartin/open-card-studio" target="_blank" rel="noopener" data-id="GitHub" data-en="GitHub">GitHub</a></p>
+  <p class="oss-copy">&copy; <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a> &middot; v26.0.3</p>
+</footer>
+</div></div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <span id="toast-msg"></span>
+  <button id="toast-act" class="btn btn-primary" hidden></button>
+</div>
+
+<script is:inline define:vars={{ BASE }}>
+  (function(){
+    var KEY_LANG='tools-lang', KEY_THEME='fen-theme';
+    var $=function(s,r){return (r||document).querySelector(s);};
+    var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
+
+    // Path inside the app (BASE removed), e.g. "/" for the home page.
+    function rel(p){ return (p.indexOf(BASE)===0 ? p.slice(BASE.length) : p) || '/'; }
+
+    window.csLang=function(){return document.documentElement.lang==='en'?'en':'id';};
+
+    window.toggleTheme=function(){
+      var h=document.documentElement;
+      if(h.classList.contains('light')){h.classList.remove('light');h.classList.add('dark');}
+      else{h.classList.remove('dark');h.classList.add('light');}
+      var theme=h.classList.contains('light')?'light':'dark';
+      try{localStorage.setItem(KEY_THEME, theme);}catch(e){}
+      applyThemeMeta();
+    };
+    function applyThemeMeta(){
+      var light=document.documentElement.classList.contains('light');
+      var tb=$('.theme-btn'); if(tb) tb.setAttribute('aria-pressed', light?'true':'false');
+      var m=$('meta[name="theme-color"]'); if(m) m.setAttribute('content', light?'#9aa3b0':'#0b0d10');
+    }
+
+    // Swap text and attribute translations in place (one URL for both languages, like the other tools).
+    function swap(l){
+      var h=document.documentElement;
+      h.setAttribute('lang',l);
+      var t=h.getAttribute('data-title-'+l); if(t) document.title=t;
+      $$('[data-'+l+']').forEach(function(e){ e.innerHTML=e.getAttribute('data-'+l); });
+      [['ph','placeholder'],['aria','aria-label'],['title','title']].forEach(function(p){
+        $$('[data-'+p[0]+'-'+l+']').forEach(function(e){ e.setAttribute(p[1], e.getAttribute('data-'+p[0]+'-'+l)); });
+      });
+      var ib=$('#id-btn'), eb=$('#en-btn');
+      ib.classList.toggle('active', l==='id'); ib.setAttribute('aria-pressed', l==='id'?'true':'false');
+      eb.classList.toggle('active', l==='en'); eb.setAttribute('aria-pressed', l==='en'?'true':'false');
+      document.dispatchEvent(new CustomEvent('cs:lang',{detail:l}));
+    }
+    window.setLang=function(l){
+      try{localStorage.setItem(KEY_LANG, l);}catch(e){}
+      swap(l);
+    };
+
+    // Toast: copy feedback + "new version available".
+    var tt;
+    window.csToast=function(msg, actLabel, actFn, ms){
+      var t=$('#toast'); if(!t) return;
+      $('#toast-msg').textContent=msg;
+      var a=$('#toast-act'); a.hidden=!actLabel;
+      a.onclick=actFn||null; if(actLabel) a.textContent=actLabel;
+      t.hidden=false; clearTimeout(tt);
+      if(!actLabel) tt=setTimeout(function(){t.hidden=true;}, ms||2600);
+    };
+
+    document.addEventListener('DOMContentLoaded',function(){
+      applyThemeMeta();
+      try{ if(localStorage.getItem(KEY_LANG)==='en') swap('en'); }catch(e){}
+
+      // scroll-spy for in-page anchors on the home page
+      var links=$$('.nav-links a').filter(function(a){return a.hash && rel(a.pathname).replace(/\/$/,'')==='' && rel(location.pathname).replace(/\/$/,'')==='';});
+      if(links.length && 'IntersectionObserver' in window){
+        var map={};
+        links.forEach(function(a){ var el=document.getElementById(a.hash.slice(1)); if(el) map[a.hash.slice(1)]=a; });
+        var io=new IntersectionObserver(function(entries){
+          entries.forEach(function(en){
+            if(en.isIntersecting){ links.forEach(function(a){a.classList.remove('current');}); if(map[en.target.id]) map[en.target.id].classList.add('current'); }
+          });
+        },{rootMargin:'-45% 0px -50% 0px',threshold:0});
+        Object.keys(map).forEach(function(id){ io.observe(document.getElementById(id)); });
+      }
+    });
+    // PWA install: no custom button; the browser's own install icon (address bar / menu) is used.
+  })();
+</script>
+{isProd && (
+  <script is:inline define:vars={{ BASE }}>
+    // Service worker: offline app shell. Updates are applied only when the user agrees (no surprise reloads).
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        var reloading = false;
+        // Reload only for a real update (a worker already controlled this page). The very first install
+        // also fires controllerchange via clients.claim(); reloading then would drop the visitor's input.
+        var hadController = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (!hadController || reloading) return; reloading = true; location.reload();
+        });
+        navigator.serviceWorker.register(BASE + '/sw.js').then(function (reg) {
+          function prompt(sw) {
+            var en = window.csLang && window.csLang() === 'en';
+            window.csToast(en ? 'A new version is available.' : 'Versi baru tersedia.', en ? 'Update' : 'Perbarui', function () { sw.postMessage('SKIP_WAITING'); });
+          }
+          if (reg.waiting && navigator.serviceWorker.controller) prompt(reg.waiting);
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing; if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) prompt(nw);
+            });
+          });
+        }).catch(function () {});
+      });
+    }
+  </script>
+)}
+</body>
+</html>

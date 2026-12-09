@@ -1,0 +1,20 @@
+{
+  "id": "/card-studio/",
+  "name": "Card Studio",
+  "short_name": "Card Studio",
+  "description": "Desainer kartu nama QR gratis, privat, dan bisa dipakai offline. Satu kontak, kartu siap cetak.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "/card-studio/?source=pwa",
+  "scope": "/card-studio/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "/card-studio/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/card-studio/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

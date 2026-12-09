@@ -1,0 +1,265 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/app.css';
+import { CONTACT_FIELDS } from '../data/contact';
+import { SITE, BRAND } from '../data/site.mjs';
+
+const ph = (f: (typeof CONTACT_FIELDS)[number]) =>
+  typeof f.ph === 'string' ? { placeholder: f.ph } : f.ph ? { placeholder: f.ph.id, 'data-ph-id': f.ph.id, 'data-ph-en': f.ph.en } : {};
+const bi = (b: { id: string; en: string }) => ({ 'data-id': b.id, 'data-en': b.en });
+
+const palette = [
+  { add: 'text', id: 'Teks', en: 'Text' },
+  { add: 'shape', id: 'Bentuk', en: 'Shape' },
+  { add: 'pattern', id: 'Pola', en: 'Pattern' },
+  { add: 'icon', id: 'Ikon', en: 'Icon' },
+  { add: 'divider', id: 'Garis', en: 'Divider' },
+  { add: 'image', id: 'Gambar', en: 'Image' },
+  { add: 'qr', id: 'QR', en: 'QR' },
+];
+
+const features = [
+  { icon: 'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 9a2 2 0 1 0 4 0 2 2 0 0 0-4 0M7 16c0-1.5 2-2.6 4-2.6s4 1.1 4 2.6M15 9h3M15 13h2', id: 'Satu kontak, dua keluaran', en: 'One contact, two outputs', did: 'Nama, jabatan, telepon, email, dan situs diisi sekali. Dari data yang sama, teks kartu dan kode QR vCard dibuat.', den: 'Name, title, phone, email and site are typed once. The card text and the vCard QR are built from that same data.' },
+  { icon: 'M3 3h18v18H3zM3 9h18M9 21V9', id: 'Template siap dipakai', en: 'Ready templates', did: 'Lima template bawaan, horizontal dan vertikal, tinggal dipilih lalu disesuaikan. Setelah dipilih, panelnya menutup agar tetap rapi.', den: 'Five built-in templates, horizontal and vertical. Pick one and adjust it; the panel collapses after you choose.' },
+  { icon: 'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', id: 'Editor visual', en: 'Visual editor', did: 'Pilih elemen di kanvas, geser, ubah ukuran, putar, dan atur urutan lapisan. Ada bantuan menempel ke tengah dan elemen lain.', den: 'Select elements on the canvas, move, resize, rotate and reorder layers, with snapping to centre and other elements.' },
+  { icon: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z', id: 'Ikon, bentuk, dan pola', en: 'Icons, shapes and patterns', did: 'Banyak bentuk, pola, dan ikon (Lucide dan Simple Icons), plus unggah SVG atau PNG sendiri. Semuanya berpratinjau.', den: 'Many shapes, patterns and icons (Lucide and Simple Icons), plus your own SVG or PNG upload. All shown as previews.' },
+  { icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14v6M14 18h4', id: 'Kode QR fleksibel', en: 'Flexible QR', did: 'Kode QR dibuat dari kontak, atau memakai gambar QR hasil ekspor dari QR Generator. Komponennya bisa diatur.', den: 'The QR is built from the contact, or uses a QR image exported from QR Generator. Components are adjustable.' },
+  { icon: 'M12 3v12M12 15l-4-4M12 15l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2', id: 'Siap cetak', en: 'Print-ready', did: 'Ekspor PNG dan PDF siap cetak dengan bleed dan tanda potong, lalu tata lembar A4-nya di Impose. Privat dan bisa offline.', den: 'Export PNG and a print-ready PDF with bleed and crop marks, then lay out the A4 sheet in Impose. Private and offline.' },
+];
+
+const faq = [
+  { q: { id: 'Apa itu Card Studio?', en: 'What is Card Studio?' }, a: { id: 'Card Studio adalah alat sederhana yang dirancang untuk pengguna browser (web) untuk mendesain kartu nama ber-QR. Anda memilih template, mengisi satu kontak, mengatur teks dan tata letak, lalu mengunduh hasilnya siap cetak. Tanpa akun, tanpa server, dan bisa dipasang seperti aplikasi.', en: 'Card Studio is a simple tool designed for browser (web) users to design a QR name card. You pick a template, fill in one contact, adjust the text and layout, then download a print-ready result. No account, no server, and it can be installed like an app.' } },
+  { q: { id: 'Kenapa alat ini dibuat?', en: 'Why was this tool made?' }, a: { id: 'Karena membuat kartu nama ber-QR biasanya butuh aplikasi desain yang mahal atau layanan daring yang mengunci hasil. Alat ini dibuat supaya bisa cepat, bersih, dan tetap di tangan Anda. Dibuat untuk kebutuhan pribadi dan dibagikan terbuka di <a href="https://lab.fen.my.id" target="_blank" rel="noopener">lab.fen.my.id</a>.', en: 'Making a QR name card usually needs an expensive design app or an online service that locks the result. This tool was made to be quick, clean and stay in your hands. Built for personal use and shared openly at <a href="https://lab.fen.my.id" target="_blank" rel="noopener">lab.fen.my.id</a>.' } },
+  { q: { id: 'Bagaimana cara kerjanya?', en: 'How does it work?' }, a: { id: 'Semuanya berjalan di browser. Isi kontak disusun menjadi vCard, lalu digambar menjadi teks dan kode QR di atas kartu. Tata letak disimpan sebagai lapisan, dan pratinjau dibuat dari geometri yang sama dengan hasil unduhan.', en: 'Everything runs in the browser. The contact becomes a vCard, then is drawn as text and a QR on the card. The layout is stored as layers, and the preview uses the same geometry as the download.' } },
+  { q: { id: 'Apakah data saya dikirim ke server?', en: 'Is my data sent to a server?' }, a: { id: 'Tidak. Semua dibuat di browser Anda. Situs ini tidak punya backend, tidak memakai cookie, dan tidak ada analitik. Setelah halaman termuat, Anda bahkan bisa memutus internet.', en: 'No. Everything is made in your browser. This site has no backend, uses no cookies and has no analytics. Once the page has loaded you can even go offline.' } },
+  { q: { id: 'Bisakah template dan isinya diubah?', en: 'Can I change the templates and their content?' }, a: { id: 'Ya. Template hanyalah titik awal. Setiap elemen bisa dipindah, diubah ukurannya, diganti warna, ikon, bentuk, atau polanya, lalu ditambah atau dihapus.', en: 'Yes. A template is only a starting point. Every element can be moved, resized, recoloured, given a different icon, shape or pattern, then added or deleted.' } },
+  { q: { id: 'Kode QR-nya dari mana?', en: 'Where does the QR come from?' }, a: { id: 'Kode QR bisa dibuat otomatis dari kontak (vCard), atau memakai gambar QR hasil ekspor dari <a href="https://lab.fen.my.id/qr-generator" target="_blank" rel="noopener">QR Generator</a>. Di QR Generator juga ada tombol untuk membuka kontak yang sama sebagai kartu di sini.', en: 'The QR can be generated automatically from the contact (vCard), or use a QR image exported from <a href="https://lab.fen.my.id/qr-generator" target="_blank" rel="noopener">QR Generator</a>. QR Generator also has a button to open the same contact as a card here.' } },
+  { q: { id: 'Bagaimana mencetaknya?', en: 'How do I print it?' }, a: { id: 'Unduh PDF siap cetak, lalu tata 10 kartu per lembar A4 di <a href="https://lab.fen.my.id/impose" target="_blank" rel="noopener">Impose</a>. Cetak 100 persen (actual size) supaya ukurannya tepat 90 x 55 mm.', en: 'Download the print-ready PDF, then lay out 10 cards per A4 sheet in <a href="https://lab.fen.my.id/impose" target="_blank" rel="noopener">Impose</a>. Print at 100 percent (actual size) so it is exactly 90 x 55 mm.' } },
+  { q: { id: 'Apakah Card Studio open source?', en: 'Is Card Studio open source?' }, a: { id: 'Ya. Kode Card Studio terbuka (lisensi MIT): siapa pun boleh membaca, memakai, mengubah, dan menyebarkannya, selama lisensi dan atribusinya tetap disertakan. Mesin QR dari Project Nayuki (MIT), ikon dari Lucide (ISC) dan Simple Icons (CC0). Karena itu kode inti setiap alat di <a href="https://lab.fen.my.id" target="_blank" rel="noopener">lab.fen.my.id</a> diterbitkan terbuka.', en: 'Yes. Card Studio code is open (MIT licence): anyone may read, use, change and share it, as long as the licence and attribution stay with it. The QR engine is from Project Nayuki (MIT); icons from Lucide (ISC) and Simple Icons (CC0). That is why the core code of every tool on <a href="https://lab.fen.my.id" target="_blank" rel="noopener">lab.fen.my.id</a> is published openly.' } },
+  { q: { id: 'Ingin ikut kontribusi?', en: 'Want to contribute?' }, a: { id: 'Silakan. Kode inti Card Studio terbuka di <a href="https://github.com/fentonmartin/open-card-studio" target="_blank" rel="noopener">open-card-studio</a>, tempat Anda bisa membuka issue atau mengirim pull request. Untuk ide atau kerja sama, hubungi <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a>.', en: 'Please do. Card Studio core code is open at <a href="https://github.com/fentonmartin/open-card-studio" target="_blank" rel="noopener">open-card-studio</a>, where you can open an issue or send a pull request. For ideas or collaboration, contact <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a>.' } },
+];
+
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Card Studio', url: SITE + '/', applicationCategory: 'DesignApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: 'Free, private QR name card designer that works offline. One contact, editable templates, print-ready PDF.', inLanguage: 'id-ID', isAccessibleForFree: true, author: { '@type': 'Organization', name: BRAND.company, url: BRAND.home } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'id-ID', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q.id, acceptedAnswer: { '@type': 'Answer', text: f.a.id } })) },
+];
+---
+<Base
+  title="Card Studio"
+  description="Desain kartu nama QR gratis di browser. Pilih template, isi satu kontak, atur teks dan tata letak, lalu unduh PDF siap cetak untuk ditata di Impose. Privat, tanpa akun, bisa offline."
+  path="/"
+>
+  {jsonLd.map((o) => <script type="application/ld+json" slot="head" set:html={JSON.stringify(o)} />)}
+
+  <main>
+    <section class="tool-hero"><div class="wrap"><h1>Card Studio</h1></div></section>
+
+    <section id="gate" class="gate" hidden>
+      <div class="wrap">
+        <h2 data-id="Sebelum mulai" data-en="Before you start">Sebelum mulai</h2>
+        <div class="disclaimer" tabindex="0">
+          <p><strong>Disclaimer.</strong> <span data-id="Aplikasi ini disediakan apa adanya (as is), tanpa jaminan apa pun." data-en="This app is provided as is, without any warranty.">Aplikasi ini disediakan apa adanya (as is), tanpa jaminan apa pun.</span></p>
+          <ul>
+            <li data-id="Kami tidak menanggung akibat dari penggunaan aplikasi, termasuk kartu yang salah, hasil cetak yang tidak sesuai, atau kerugian yang timbul karenanya." data-en="We are not responsible for the consequences of using the app, including wrong cards, print results that differ, or losses that follow.">Kami tidak menanggung akibat dari penggunaan aplikasi, termasuk kartu yang salah, hasil cetak yang tidak sesuai, atau kerugian yang timbul karenanya.</li>
+            <li data-id="Anda bertanggung jawab atas isi kartu, termasuk nama, kontak, tautan, gambar, dan data pribadi yang dicantumkan." data-en="You are responsible for the card content, including names, contacts, links, images and personal data you include.">Anda bertanggung jawab atas isi kartu, termasuk nama, kontak, tautan, gambar, dan data pribadi yang dicantumkan.</li>
+            <li data-id="Kami menjamin bahwa aplikasi ini tidak mengirim data apa pun ke server kami. Kartu dibuat di browser Anda, halaman ini tidak memuat skrip pihak ketiga, dan batas jaringannya menolak koneksi keluar. Anda dapat memeriksanya di kode sumber." data-en="We guarantee that this app sends no data to our server. Cards are made in your browser, the page loads no third-party scripts, and its network rules refuse outgoing connections. You can verify this in the source code.">Kami menjamin bahwa aplikasi ini tidak mengirim data apa pun ke server kami. Kartu dibuat di browser Anda, halaman ini tidak memuat skrip pihak ketiga, dan batas jaringannya menolak koneksi keluar. Anda dapat memeriksanya di kode sumber.</li>
+            <li data-id="Penyedia hosting dapat mencatat permintaan halaman (alamat IP dan waktu akses) seperti pada situs statis lainnya. Itu bukan data yang diisi di aplikasi ini." data-en="The hosting provider may log page requests (IP address and access time) like any static site. That is not data entered in this app.">Penyedia hosting dapat mencatat permintaan halaman (alamat IP dan waktu akses) seperti pada situs statis lainnya. Itu bukan data yang diisi di aplikasi ini.</li>
+            <li data-id="Kartu dan pengaturan tersimpan hanya ada di browser ini, dalam bentuk teks. Menghapus data browser atau cache akan menghapusnya, termasuk gambar yang Anda unggah." data-en="Saved cards and settings live only in this browser, as text. Clearing browser data or cache deletes them, including images you uploaded.">Kartu dan pengaturan tersimpan hanya ada di browser ini, dalam bentuk teks. Menghapus data browser atau cache akan menghapusnya, termasuk gambar yang Anda unggah.</li>
+          </ul>
+        </div>
+        <label class="check"><input type="checkbox" id="ack" /> <span data-id="Saya sudah membaca dan menyetujui disclaimer ini." data-en="I have read and agree to this disclaimer.">Saya sudah membaca dan menyetujui disclaimer ini.</span></label>
+        <button id="ack-btn" class="btn btn-primary" type="button" disabled data-id="Lanjut" data-en="Continue">Lanjut</button>
+      </div>
+    </section>
+
+    <div id="app" hidden>
+    <section id="templates" class="tpl-sec">
+      <div class="wrap">
+        <details class="panel tpl-panel" id="tpl-sec" open>
+          <summary>
+            <span class="tpl-title" data-id="Template" data-en="Template">Template</span>
+            <span class="tag" id="tpl-current"></span>
+          </summary>
+          <div class="pb">
+            <p class="hint" data-id="Pilih satu, sesuaikan sesuai kebutuhan. Semua bisa diubah setelah dipilih." data-en="Pick one and adjust it. Everything stays editable.">Pilih satu, sesuaikan sesuai kebutuhan. Semua bisa diubah setelah dipilih.</p>
+            <div class="tpl-list" id="template-list" role="list"></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="tool" class="tool">
+      <div class="wrap">
+        <div class="app">
+          <!-- ============ SETTINGS ============ -->
+          <div class="col" id="controls">
+            <details class="panel" open>
+              <summary data-id="Kontak" data-en="Contact">Kontak</summary>
+              <div class="pb">
+                <p class="hint" data-id="Satu kontak mengisi teks kartu dan kode QR vCard." data-en="One contact fills both the card text and the vCard QR.">Satu kontak mengisi teks kartu dan kode QR vCard.</p>
+                <form id="contact-form" novalidate autocomplete="off" onsubmit="return false">
+                  <div class="grid2">
+                    {CONTACT_FIELDS.map((f) => (
+                      <label class:list={['fld', f.half ? '' : 'full']}>
+                        <span class="lbl" {...bi(f.label)}>{f.label.id}</span>
+                        {f.kind === 'textarea' ? (
+                          <textarea name={f.name} data-field={f.name} rows="2" {...ph(f)}></textarea>
+                        ) : (
+                          <input
+                            type={f.kind === 'url' ? 'text' : f.kind}
+                            name={f.name}
+                            data-field={f.name}
+                            inputmode={f.inputmode}
+                            autocomplete={f.autocomplete ?? 'off'}
+                            autocapitalize="off"
+                            spellcheck="false"
+                            {...ph(f)}
+                          />
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                </form>
+              </div>
+            </details>
+
+            <details class="panel" open>
+              <summary data-id="Lapisan" data-en="Layers">Lapisan</summary>
+              <div class="pb">
+                <div class="add-group">
+                  <span class="group-label" data-id="Tambah elemen" data-en="Add element">Tambah elemen</span>
+                  <div class="add-grid" id="palette">
+                    {palette.map((p) => (
+                      <button type="button" class="btn btn-ghost btn-sm" data-add={p.add} {...bi({ id: p.id, en: p.en })}>{p.id}</button>
+                    ))}
+                  </div>
+                </div>
+                <div class="list-group">
+                  <span class="group-label" data-id="Tumpukan" data-en="Stack">Tumpukan</span>
+                  <p class="hint" data-id="Baris atas paling depan. Klik untuk memilih." data-en="The top row is front-most. Click to select.">Baris atas paling depan. Klik untuk memilih.</p>
+                  <ul id="layer-list" class="layers"></ul>
+                </div>
+                <input type="file" id="add-image" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+                <input type="file" id="qr-image" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden />
+                <input type="file" id="icon-image" accept="image/svg+xml,image/png,image/jpeg,image/webp" hidden />
+              </div>
+            </details>
+
+            <details class="panel" open>
+              <summary data-id="Properti" data-en="Properties">Properti</summary>
+              <div class="pb">
+                <div id="inspector" class="inspector"><p class="hint" data-id="Pilih elemen di kanvas atau daftar lapisan." data-en="Select an element on the canvas or in the layer list.">Pilih elemen di kanvas atau daftar lapisan.</p></div>
+              </div>
+            </details>
+          </div>
+
+          <!-- ============ PREVIEW ============ -->
+          <div class="col" id="right">
+            <div class="panel stage-panel">
+              <div class="toolbar">
+                <div class="seg" id="seg-side" role="group" aria-label="Sisi kartu" data-aria-id="Sisi kartu" data-aria-en="Card side">
+                  <button type="button" data-side="front" aria-pressed="true"><span data-id="Depan" data-en="Front">Depan</span></button>
+                  <button type="button" data-side="back" aria-pressed="false"><span data-id="Belakang" data-en="Back">Belakang</span></button>
+                </div>
+                <span class="mono" id="card-info"></span>
+              </div>
+
+              <div class="stage" id="stage">
+                <div class="stage-empty" id="stage-empty" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM7 9.5h6M7 12.5h4"/></svg>
+                  <p data-id="Isi kontak dulu, kartu muncul di sini." data-en="Fill in the contact first, your card appears here.">Isi kontak dulu, kartu muncul di sini.</p>
+                </div>
+                <div class="canvas-host" id="canvas-host"></div>
+                <div class="zoom-bar" id="zoom-bar">
+                  <button type="button" data-zoom="out" data-aria-id="Perkecil" data-aria-en="Zoom out" aria-label="Zoom out">&minus;</button>
+                  <span class="zoom-val" id="zoom-val">100%</span>
+                  <button type="button" data-zoom="in" data-aria-id="Perbesar" data-aria-en="Zoom in" aria-label="Zoom in">+</button>
+                  <button type="button" data-zoom="fit" data-id="Pas Layar" data-en="Fit">Pas Layar</button>
+                </div>
+              </div>
+
+              <div class="stage-foot">
+                <label class="chk"><input type="checkbox" id="toggle-guides" checked /><span data-id="Garis potong" data-en="Guides">Garis potong</span></label>
+                <button class="btn btn-ghost btn-sm" id="cv-full" type="button" data-aria-id="Perbesar pratinjau" data-aria-en="Enlarge preview" aria-label="Perbesar pratinjau">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <p class="msg" id="qr-msg" role="alert" hidden></p>
+            <details class="payload-box" id="payload-box" hidden>
+              <summary data-id="Lihat isi vCard" data-en="Show vCard content">Lihat isi vCard</summary>
+              <pre id="payload-text"></pre>
+            </details>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="dl-pdf" data-id="Unduh PDF" data-en="Download PDF">Unduh PDF</button>
+              <button type="button" class="btn btn-ghost" id="dl-png" data-id="Unduh PNG" data-en="Download PNG">Unduh PNG</button>
+              <button type="button" class="btn btn-ghost" id="dl-svg" data-id="SVG" data-en="SVG">SVG</button>
+              <button type="button" class="btn btn-ghost" id="print-card" data-id="Cetak" data-en="Print">Cetak</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="saved" class="recent">
+      <div class="wrap">
+        <div class="saved">
+          <p class="lbl" data-id="Kartu tersimpan" data-en="Saved cards">Kartu tersimpan</p>
+          <p class="hint" id="saved-empty" data-id="Belum ada kartu. Isi kontak, kartunya tersimpan otomatis di sini." data-en="No cards yet. Fill in the contact and it is saved here automatically.">Belum ada kartu. Isi kontak, kartunya tersimpan otomatis di sini.</p>
+          <ul class="hist" id="saved-list"></ul>
+          <div class="acts-row">
+            <div class="acts">
+              <button type="button" id="data-export" class="btn btn-primary btn-sm" data-id="Ekspor Data" data-en="Export Data">Ekspor Data</button>
+              <button type="button" id="data-import" class="btn btn-ghost btn-sm" data-id="Impor Data" data-en="Import Data">Impor Data</button>
+            </div>
+            <div class="acts">
+              <a href="#" id="disclaimer-link" class="acts-link" data-id="Lihat Disclaimer" data-en="View Disclaimer">Lihat Disclaimer</a>
+              <button type="button" id="data-clear" class="btn btn-ghost btn-sm" data-id="Hapus Data" data-en="Delete Data">Hapus Data</button>
+            </div>
+          </div>
+          <input type="file" id="data-file" accept="application/json,.json" hidden />
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <section id="features" class="sec">
+      <div class="wrap">
+        <span class="eyebrow" data-id="Fitur" data-en="Features">Fitur</span>
+        <h2 class="sec-h" data-id="Dibuat serius, terasa sederhana." data-en="Built seriously, feels simple.">Dibuat serius, terasa sederhana.</h2>
+        <div class="cards">
+          {features.map((f) => (
+            <article class="card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={f.icon} /></svg>
+              <h3 data-id={f.id} data-en={f.en}>{f.id}</h3>
+              <p data-id={f.did} data-en={f.den}>{f.did}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="sec">
+      <div class="wrap narrow">
+        <span class="eyebrow">FAQ</span>
+        <h2 class="sec-h" data-id="Pertanyaan umum" data-en="Common questions">Pertanyaan umum</h2>
+        <div class="faq">
+          {faq.map((f) => (
+            <details>
+              <summary data-id={f.q.id} data-en={f.q.en}>{f.q.id}</summary>
+              <p data-id={f.a.id} data-en={f.a.en} set:html={f.a.id}></p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="print-area" aria-hidden="true"></div>
+
+  <script>
+    import '../scripts/app';
+  </script>
+</Base>

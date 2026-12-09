@@ -1,0 +1,44 @@
+{
+  "name": "open-card-studio",
+  "version": "26.0.3",
+  "private": false,
+  "type": "module",
+  "description": "Card Studio: a simple, private, offline-capable QR name card designer for browser (web) users. Templates, editable layers, print-ready PDF.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/postbuild.mjs",
+    "preview": "astro preview",
+    "test": "node scripts/test.mjs",
+    "qa": "node scripts/html-qa.mjs dist",
+    "check": "npm test && npm run build && npm run qa",
+    "serve": "npm run preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fentonmartin/open-card-studio.git"
+  },
+  "homepage": "https://lab.fen.my.id/card-studio",
+  "author": "Fenton Martin",
+  "keywords": [
+    "name-card",
+    "business-card",
+    "qr",
+    "vcard",
+    "designer",
+    "browser",
+    "offline",
+    "pwa",
+    "static",
+    "astro"
+  ],
+  "devDependencies": {
+    "astro": "^7.0.7",
+    "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
+    "node-html-parser": "^9.0.0"
+  }
+}

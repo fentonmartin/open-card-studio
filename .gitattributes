@@ -1,0 +1,3 @@
+# Keep the vendored library and bundled fonts byte-for-byte, so their checksums and SRI stay valid.
+public/vendor/pdf-lib.min.js -text -diff
+public/fonts/*.woff2 -text -diff
